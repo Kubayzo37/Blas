@@ -1,17 +1,25 @@
 package cz.kubayz.kuboblok;
-import android.app.*;
-import android.content.*;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.TimePickerDialog;
+import android.content.ComponentName;
+import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
-import android.widget.*;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     TextView status, fromBtn, toBtn; CheckBox scheduleBox; CheckBox[] dayBoxes=new CheckBox[7];
-    String[] dayNames={"Po","Út","St","Čt","Pá","So","Ne"};
+    String[] dayNames={"Po","Ut","St","Ct","Pa","So","Ne"};
     protected void onCreate(Bundle b){
         super.onCreate(b);
         if(Build.VERSION.SDK_INT>=33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);
@@ -22,7 +30,7 @@ public class MainActivity extends Activity {
         TextView title=new TextView(this); title.setText("KUBO BLOK"); title.setTextColor(Color.rgb(225,6,0));
         title.setTextSize(34); root.addView(title);
         TextView sub=new TextView(this);
-        sub.setText("Nastav čas od–do a zapni. V tom čase se telefon zamkne a po odemčení se zase zamkne, dokud čas neskončí.");
+        sub.setText("Nastav cas od-do a zapni. V tom case se telefon zamkne a po odemceni se zase zamkne, dokud cas neskonci.");
         sub.setTextColor(Color.LTGRAY); sub.setTextSize(16); root.addView(sub);
 
         fromBtn=bigButton(root,"Od: "+BlockManager.fmtMin(BlockManager.startMin(this)));
@@ -30,7 +38,7 @@ public class MainActivity extends Activity {
         toBtn=bigButton(root,"Do: "+BlockManager.fmtMin(BlockManager.endMin(this)));
         toBtn.setOnClickListener(v->pickTime(false));
 
-        TextView daysT=label(root,"Dny (pátek, sobota a neděle jsou vypnuté):");
+        TextView daysT=label(root,"Dny (patek, sobota a nedele jsou vypnute):");
         LinearLayout days=new LinearLayout(this); days.setOrientation(LinearLayout.HORIZONTAL);
         for(int i=0;i<7;i++){
             dayBoxes[i]=new CheckBox(this); dayBoxes[i].setText(dayNames[i]);
@@ -41,7 +49,7 @@ public class MainActivity extends Activity {
             days.addView(dayBoxes[i]);
         }
         root.addView(days);
-        scheduleBox=new CheckBox(this); scheduleBox.setText("Blokovat každý vybraný den v tento čas");
+        scheduleBox=new CheckBox(this); scheduleBox.setText("Blokovat kazdy vybrany den v tento cas");
         scheduleBox.setTextColor(Color.WHITE); scheduleBox.setTextSize(17);
         scheduleBox.setChecked(BlockManager.scheduleOn(this));
         scheduleBox.setOnCheckedChangeListener((btn,on)->{
@@ -50,7 +58,7 @@ public class MainActivity extends Activity {
         });
         root.addView(scheduleBox);
 
-        label(root,"Nebo hned teď:");
+        label(root,"Nebo hned ted:");
         LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
         for(int mins : new int[]{1,10,30,60}){
             Button btn=new Button(this); btn.setText(mins+" min");
@@ -59,25 +67,25 @@ public class MainActivity extends Activity {
         }
         root.addView(row);
 
-        label(root,"Aby to nešlo snadno obejít, zapni obojí:");
-        Button admin=new Button(this); admin.setText("1) Povolit zamykání telefonu (správce zařízení)");
+        label(root,"Aby to neslo snadno obejit, zapni oboji:");
+        Button admin=new Button(this); admin.setText("1) Povolit zamykani telefonu (spravce zarizeni)");
         admin.setOnClickListener(v->{
             Intent i=new Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
             i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN,
                 new ComponentName(this,AdminReceiver.class));
             i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "Kubo Blok zamkne telefon po dobu, kterou si sám nastavíš.");
+                "Kubo Blok zamkne telefon po dobu, kterou si sam nastavis.");
             startActivity(i);
         });
         root.addView(admin);
-        Button acc=new Button(this); acc.setText("2) Povolit hlídání aplikací (usnadnění)");
+        Button acc=new Button(this); acc.setText("2) Povolit hlidani aplikaci (usnadneni)");
         acc.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         root.addView(acc);
-        Button dnd=new Button(this); dnd.setText("3) Povolit Nerušit (volitelné)");
+        Button dnd=new Button(this); dnd.setText("3) Povolit Nerusit (volitelne)");
         dnd.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)));
         root.addView(dnd);
         if(Build.VERSION.SDK_INT>=31){
-            Button exact=new Button(this); exact.setText("4) Povolit přesné časovače");
+            Button exact=new Button(this); exact.setText("4) Povolit presne casovace");
             exact.setOnClickListener(v->{
                 Intent i=new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                     Uri.parse("package:"+getPackageName()));
@@ -88,7 +96,7 @@ public class MainActivity extends Activity {
         status=new TextView(this); status.setTextColor(Color.WHITE); status.setTextSize(16);
         root.addView(status);
         TextView warn=new TextView(this);
-        warn.setText("\nPoctivě: úplně neobejitelné to není. Nouzový režim, tovární nastavení nebo počítač s ADB to umí zrušit. Restart telefonu blokaci nezruší a odinstalovat appku nepůjde, dokud nevypneš správce zařízení.");
+        warn.setText("\nPoctive: uplne neobejitelne to neni. Nouzovy rezim, tovarni nastaveni nebo pocitac s ADB to umi zrusit. Restart telefonu blokaci nezrusi a odinstalovat appku nepujde, dokud nevypnes spravce zarizeni.");
         warn.setTextColor(Color.GRAY); warn.setTextSize(14); root.addView(warn);
         setContentView(scroll);
         BlockManager.refresh(this);
@@ -112,11 +120,11 @@ public class MainActivity extends Activity {
     }
     void confirmManual(int mins){
         if(!BlockManager.isAdmin(this)){
-            Toast.makeText(this,"Nejdřív povol zamykání telefonu (bod 1).",Toast.LENGTH_LONG).show(); return;
+            Toast.makeText(this,"Nejdriv povol zamykani telefonu (bod 1).",Toast.LENGTH_LONG).show(); return;
         }
         new AlertDialog.Builder(this)
             .setTitle("Zablokovat na "+mins+" min?")
-            .setMessage("Telefon se zamkne a do konce času nepůjde normálně používat. Nouzový hovor půjde vždy.")
+            .setMessage("Telefon se zamkne a do konce casu nepujde normalne pouzivat. Nouzovy hovor pujde vzdy.")
             .setPositiveButton("Zablokovat",(d,w)->{
                 long end=System.currentTimeMillis()+mins*60_000L;
                 BlockManager.prefs(this).edit().putLong("manualEnd",end).apply();
@@ -124,15 +132,15 @@ public class MainActivity extends Activity {
                 BlockManager.showBlock(this);
                 new android.os.Handler(getMainLooper()).postDelayed(()->BlockManager.lockNow(this),1500);
             })
-            .setNegativeButton("Zrušit",null).show();
+            .setNegativeButton("Zrusit",null).show();
     }
     void refreshStatus(){
         boolean admin=BlockManager.isAdmin(this);
         long end=BlockManager.blockEndEpoch(this);
-        status.setText("\nZamykání: "+(admin?"zapnuté":"VYPNUTÉ – zapni bod 1")
+        status.setText("\nZamykani: "+(admin?"zapnute":"VYPNUTE - zapni bod 1")
             +(end>System.currentTimeMillis()
-                ? "\nBlokace běží, zbývá "+BlockManager.fmtRemaining(end-System.currentTimeMillis())
-                : "\nBlokace teď neběží."));
+                ? "\nBlokace bezi, zbyva "+BlockManager.fmtRemaining(end-System.currentTimeMillis())
+                : "\nBlokace ted nebezi."));
     }
     protected void onResume(){ super.onResume(); refreshStatus(); }
 }

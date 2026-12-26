@@ -1,7 +1,16 @@
 package cz.kubayz.kuboblok;
-import android.app.*;
-import android.content.*;
-import android.os.*;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
 
 public class BlockService extends Service {
     Handler h=new Handler(Looper.getMainLooper());
@@ -17,7 +26,7 @@ public class BlockService extends Service {
         NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
         nm.createNotificationChannel(new NotificationChannel("blok","Kubo Blok",NotificationManager.IMPORTANCE_LOW));
         startForeground(37, buildNotification());
-        // Nerušit, pokud to uživatel povolil
+        // Nerusit, pokud to uzivatel povolil
         try{ if(nm.isNotificationPolicyAccessGranted())
             nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); }catch(Exception ignored){}
         screenReceiver=new BroadcastReceiver(){ public void onReceive(Context c,Intent i){
@@ -35,12 +44,12 @@ public class BlockService extends Service {
     }
     Notification buildNotification(){
         long end=BlockManager.blockEndEpoch(this);
-        String txt="Telefon je zablokovaný ještě "+BlockManager.fmtRemaining(end-System.currentTimeMillis());
+        String txt="Telefon je zablokovany jeste "+BlockManager.fmtRemaining(end-System.currentTimeMillis());
         Intent i=new Intent(this,BlockActivity.class);
         PendingIntent pi=PendingIntent.getActivity(this,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,"blok")
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle("Kubo Blok běží").setContentText(txt)
+            .setContentTitle("Kubo Blok bezi").setContentText(txt)
             .setOngoing(true).setContentIntent(pi).build();
     }
     void updateNotification(){

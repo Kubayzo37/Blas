@@ -8,7 +8,7 @@ public class BlockAccessibilityService extends AccessibilityService {
         if(!BlockManager.isBlocking(this)) return;
         CharSequence p=e.getPackageName(); if(p==null) return;
         String pkg=p.toString();
-        // Povolené: vlastní appka, systémové UI (zámek/hovory), telefon pro nouzový hovor
+        // Povolene: vlastni appka, systemove UI (zamek/hovory), telefon pro nouzovy hovor
         if(pkg.equals(getPackageName()) || pkg.equals("com.android.systemui")
             || pkg.contains("dialer") || pkg.contains("incallui")) return;
         long now=System.currentTimeMillis();

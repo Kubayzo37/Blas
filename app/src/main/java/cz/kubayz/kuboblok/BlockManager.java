@@ -1,8 +1,14 @@
 package cz.kubayz.kuboblok;
-import android.app.*;
-import android.content.*;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
-import java.util.*;
+import java.util.Calendar;
+import java.util.Locale;
 
 public class BlockManager {
     public static SharedPreferences prefs(Context c) {
@@ -28,7 +34,7 @@ public class BlockManager {
         if(s<e){
             inside = dayOn(c,dayIdx(cal)) && cur>=s && cur<e;
             endCal.set(Calendar.HOUR_OF_DAY,e/60); endCal.set(Calendar.MINUTE,e%60);
-        } else { // přes půlnoc
+        } else { // pres pulnoc
             if(cur>=s){ inside=dayOn(c,dayIdx(cal)); endCal.add(Calendar.DAY_OF_YEAR,1); }
             else if(cur<e){ Calendar prev=(Calendar)cal.clone(); prev.add(Calendar.DAY_OF_YEAR,-1); inside=dayOn(c,dayIdx(prev)); }
             else inside=false;
@@ -40,7 +46,7 @@ public class BlockManager {
     public static boolean isBlocking(Context c){ return blockEndEpoch(c)>System.currentTimeMillis(); }
     public static void schedule(Context c){
         AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
-        // další začátek
+        // dalsi zacatek
         if(scheduleOn(c)){
             int s=startMin(c);
             for(int add=0; add<9; add++){

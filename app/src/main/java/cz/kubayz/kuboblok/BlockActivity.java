@@ -3,9 +3,14 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.*;
-import android.view.*;
-import android.widget.*;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class BlockActivity extends Activity {
     TextView big; Handler h=new Handler(Looper.getMainLooper());
@@ -20,13 +25,13 @@ public class BlockActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER); root.setBackgroundColor(Color.BLACK); root.setPadding(48,48,48,48);
-        TextView t=new TextView(this); t.setText("TELEFON JE ZABLOKOVANÝ"); t.setTextColor(Color.rgb(225,6,0));
+        TextView t=new TextView(this); t.setText("TELEFON JE ZABLOKOVANY"); t.setTextColor(Color.rgb(225,6,0));
         t.setTextSize(26); t.setGravity(Gravity.CENTER); root.addView(t);
         big=new TextView(this); big.setTextColor(Color.WHITE); big.setTextSize(72);
         big.setGravity(Gravity.CENTER); root.addView(big);
-        TextView sub=new TextView(this); sub.setText("Vydrž, Kubo. Po konci se telefon sám odblokuje.");
+        TextView sub=new TextView(this); sub.setText("Vydrz, Kubo. Po konci se telefon sam odblokuje.");
         sub.setTextColor(Color.LTGRAY); sub.setTextSize(17); sub.setGravity(Gravity.CENTER); root.addView(sub);
-        Button call=new Button(this); call.setText("Nouzový hovor");
+        Button call=new Button(this); call.setText("Nouzovy hovor");
         call.setOnClickListener(v->{
             Intent i=new Intent(Intent.ACTION_DIAL,Uri.parse("tel:112"));
             try{ startActivity(i); }catch(Exception ignored){}
@@ -36,5 +41,5 @@ public class BlockActivity extends Activity {
     }
     protected void onResume(){ super.onResume(); h.post(tick); }
     protected void onPause(){ super.onPause(); h.removeCallbacks(tick); }
-    public void onBackPressed(){ /* zpět blokaci neruší */ }
+    public void onBackPressed(){ /* zpet blokaci nerusi */ }
 }
