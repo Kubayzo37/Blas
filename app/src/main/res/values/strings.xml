@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="app_name">Kubo Blok</string>
+<string name="accessibility_desc">Během zapnuté blokace vrací telefon na blokovací obrazovku, když se otevře jiná aplikace. Nečte obsah obrazovky.</string>
+</resources>
