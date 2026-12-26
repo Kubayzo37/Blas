@@ -39,7 +39,7 @@ public class BlockService extends Service {
         Intent i=new Intent(this,BlockActivity.class);
         PendingIntent pi=PendingIntent.getActivity(this,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,"blok")
-            .setSmallIcon(android.R.drawable.ic_lock_lock)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
             .setContentTitle("Kubo Blok běží").setContentText(txt)
             .setOngoing(true).setContentIntent(pi).build();
     }
