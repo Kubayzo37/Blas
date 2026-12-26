@@ -1,11 +1,11 @@
 plugins { id 'com.android.application' version '8.5.2' apply false }
 
+def errLines = Collections.synchronizedList([])
+logging.addStandardErrorListener { errLines << it.toString() }
+logging.addStandardOutputListener { errLines << it.toString() }
 gradle.buildFinished { result ->
     if (result.failure != null) {
-        def msgs = []
-        def t = result.failure
-        while (t != null) { msgs << t.toString(); t = t.cause }
-        def txt = msgs.join(' <-CAUSE- ').replace('%','%25').replace('\r',' ').replace('\n',' | ')
-        println "::error title=GradleFailure::${txt.take(3000)}"
+        def txt = errLines.join('').replace('%','%25').replace('\r',' ').replace('\n',' | ')
+        println "::error title=GradleOutput::${txt.take(6000)}"
     }
 }
