@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="app_name">Kubo Blok</string>
-<string name="accessibility_desc">Behem zapnute blokace vraci telefon na blokovaci obrazovku, kdyz se otevre jina aplikace. Necte obsah obrazovky.</string>
 </resources>

@@ -11,6 +11,8 @@ import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
 
 public class BlockService extends Service {
     Handler h=new Handler(Looper.getMainLooper());
@@ -19,16 +21,14 @@ public class BlockService extends Service {
     Runnable tick=new Runnable(){ public void run(){
         if(!BlockManager.isBlocking(BlockService.this)){ stopSelf(); BlockManager.refresh(BlockService.this); return; }
         updateNotification();
-        h.postDelayed(this,5000);
+        checkForeground();
+        h.postDelayed(this,2000);
     }};
     public void onCreate(){
         super.onCreate();
         NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
         nm.createNotificationChannel(new NotificationChannel("blok","Kubo Blok",NotificationManager.IMPORTANCE_LOW));
         startForeground(37, buildNotification());
-        // Nerusit, pokud to uzivatel povolil
-        try{ if(nm.isNotificationPolicyAccessGranted())
-            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); }catch(Exception ignored){}
         screenReceiver=new BroadcastReceiver(){ public void onReceive(Context c,Intent i){
             if(!BlockManager.isBlocking(BlockService.this)) return;
             if(Intent.ACTION_USER_PRESENT.equals(i.getAction()) && !grace){
@@ -41,6 +41,32 @@ public class BlockService extends Service {
         IntentFilter f=new IntentFilter(Intent.ACTION_USER_PRESENT);
         registerReceiver(screenReceiver,f);
         h.post(tick);
+    }
+    long lastBlockShow=0;
+    void checkForeground(){
+        // Bez pristupu k pouzivani (bod 2) nelze zjistit poprednou aplikaci.
+        if(!BlockManager.hasUsageAccess(this)) return;
+        try{
+            UsageStatsManager usm=(UsageStatsManager)getSystemService(USAGE_STATS_SERVICE);
+            long now=System.currentTimeMillis();
+            UsageEvents ev=usm.queryEvents(now-15000, now);
+            UsageEvents.Event e=new UsageEvents.Event();
+            String fg=null;
+            while(ev.hasNextEvent()){
+                ev.getNextEvent(e);
+                if(e.getEventType()==UsageEvents.Event.MOVE_TO_FOREGROUND) fg=e.getPackageName();
+            }
+            if(fg==null) return;
+            // Povolene: vlastni appka, systemove UI (zamek/hovory), telefon pro nouzovy hovor
+            if(fg.equals(getPackageName()) || fg.equals("com.android.systemui")
+                || fg.contains("dialer") || fg.contains("incallui")) return;
+            if(now-lastBlockShow<3000) return;
+            lastBlockShow=now;
+            BlockManager.showBlock(this);
+            h.postDelayed(()->{
+                if(BlockManager.isBlocking(BlockService.this)) BlockManager.lockNow(BlockService.this);
+            },1500);
+        }catch(Exception ignored){}
     }
     Notification buildNotification(){
         long end=BlockManager.blockEndEpoch(this);
@@ -59,9 +85,6 @@ public class BlockService extends Service {
     public void onDestroy(){
         h.removeCallbacks(tick);
         try{ unregisterReceiver(screenReceiver); }catch(Exception ignored){}
-        try{ NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
-            if(nm.isNotificationPolicyAccessGranted())
-                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL); }catch(Exception ignored){}
         super.onDestroy();
     }
     public IBinder onBind(Intent i){ return null; }

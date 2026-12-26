@@ -1,5 +1,7 @@
 package cz.kubayz.kuboblok;
 import android.app.AlarmManager;
+import android.app.AppOpsManager;
+import android.os.Process;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -82,6 +84,13 @@ public class BlockManager {
                 prefs(c).edit().remove("manualEnd").apply();
         }
         schedule(c);
+    }
+    public static boolean hasUsageAccess(Context c){
+        try{
+            AppOpsManager ops=(AppOpsManager)c.getSystemService(Context.APP_OPS_SERVICE);
+            int mode=ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), c.getPackageName());
+            return mode==AppOpsManager.MODE_ALLOWED;
+        }catch(Exception e){ return false; }
     }
     public static boolean isAdmin(Context c){
         DevicePolicyManager dpm=(DevicePolicyManager)c.getSystemService(Context.DEVICE_POLICY_SERVICE);

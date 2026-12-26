@@ -78,14 +78,11 @@ public class MainActivity extends Activity {
             startActivity(i);
         });
         root.addView(admin);
-        Button acc=new Button(this); acc.setText("2) Povolit hlidani aplikaci (usnadneni)");
-        acc.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        Button acc=new Button(this); acc.setText("2) Povolit hlidani aplikaci (pristup k pouzivani)");
+        acc.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
         root.addView(acc);
-        Button dnd=new Button(this); dnd.setText("3) Povolit Nerusit (volitelne)");
-        dnd.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)));
-        root.addView(dnd);
         if(Build.VERSION.SDK_INT>=31){
-            Button exact=new Button(this); exact.setText("4) Povolit presne casovace");
+            Button exact=new Button(this); exact.setText("3) Povolit presne casovace");
             exact.setOnClickListener(v->{
                 Intent i=new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                     Uri.parse("package:"+getPackageName()));
@@ -138,6 +135,7 @@ public class MainActivity extends Activity {
         boolean admin=BlockManager.isAdmin(this);
         long end=BlockManager.blockEndEpoch(this);
         status.setText("\nZamykani: "+(admin?"zapnute":"VYPNUTE - zapni bod 1")
+            +"\nHlidani aplikaci: "+(BlockManager.hasUsageAccess(this)?"zapnute":"VYPNUTE - zapni bod 2")
             +(end>System.currentTimeMillis()
                 ? "\nBlokace bezi, zbyva "+BlockManager.fmtRemaining(end-System.currentTimeMillis())
                 : "\nBlokace ted nebezi."));
