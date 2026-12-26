@@ -12,3 +12,4 @@ Jednoduchý časovač blokace telefonu.
 
 ## Sestavení
 Push do GitHubu spustí `.github/workflows/build.yml`, APK je v artefaktu `KuboBlok-APK`.
+
